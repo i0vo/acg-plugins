@@ -1,0 +1,1003 @@
+#{include file=$manage_view_path|cat:"Header.html"}
+<style>
+
+    .tm {
+        --tm-accent: var(--md-on-surface-dis);
+        --tm-accent-rgb: 154, 164, 178;
+        --tm-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        --tm-hair: var(--md-divider);
+    }
+    .tm * { box-sizing: border-box; }
+
+    .tm-card {
+        background: var(--md-surface);
+        border: 1px solid var(--tm-hair);
+        border-radius: 16px;
+        box-shadow: var(--md-e1);
+        margin-bottom: 18px;
+        overflow: hidden;
+    }
+    .tm-card__head {
+        display: flex; align-items: center; gap: 12px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--tm-hair);
+    }
+    .tm-card__title {
+        margin: 0; font-size: 14px; font-weight: 650;
+        letter-spacing: .01em; color: var(--md-on-surface);
+        display: flex; align-items: center; gap: 9px;
+    }
+    .tm-card__spacer { flex: 1 1 auto; }
+    .tm-card__body { padding: 18px 20px; }
+    .tm-card__body--flush { padding: 0; }
+
+    .tm-hero { position: relative; }
+
+    .tm-hero::before {
+        content: ''; position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(120% 150% at 0% 0%, rgba(var(--tm-accent-rgb), .10), transparent 62%);
+        transition: background var(--md-dur) var(--md-ease);
+    }
+    .tm-hero > * { position: relative; }
+
+    .tm-hero__top {
+        display: flex; align-items: flex-start; gap: 18px;
+        padding: 22px 22px 18px;
+        flex-wrap: wrap;
+    }
+    .tm-hero__id { min-width: 0; flex: 1 1 auto; }
+    .tm-hero__state {
+        display: flex; align-items: center; gap: 10px;
+        font-size: 20px; font-weight: 650; letter-spacing: -.01em;
+        color: var(--md-on-surface);
+    }
+    .tm-hero__sub {
+        margin-top: 5px; font-size: 12.5px; color: var(--md-on-surface-med);
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .tm-hero__acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .tm-pulse {
+        position: relative; flex: 0 0 auto;
+        width: 10px; height: 10px; border-radius: 50%;
+        background: var(--tm-accent);
+        box-shadow: 0 0 0 3px rgba(var(--tm-accent-rgb), .18);
+        transition: background var(--md-dur) var(--md-ease);
+    }
+    .tm-pulse::after {
+        content: ''; position: absolute; inset: 0; border-radius: 50%;
+        border: 1.5px solid var(--tm-accent);
+    }
+    .tm-pulse--live::after { animation: tm-ping 2.4s var(--md-ease-out) infinite; }
+    @keyframes tm-ping {
+        0%   { transform: scale(1);   opacity: .65; }
+        70%  { transform: scale(2.6); opacity: 0; }
+        100% { transform: scale(2.6); opacity: 0; }
+    }
+
+    .tm-live {
+        display: inline-flex; align-items: center; gap: 5px;
+        font-size: 11px; font-weight: 600; letter-spacing: .04em;
+        color: var(--md-on-surface-dis);
+    }
+    .tm-live i {
+        width: 5px; height: 5px; border-radius: 50%;
+        background: currentColor; opacity: .45;
+    }
+    .tm-live.is-beat i { animation: tm-beat .9s var(--md-ease-out); }
+    @keyframes tm-beat {
+        0%   { opacity: 1; transform: scale(1.9); }
+        100% { opacity: .45; transform: scale(1); }
+    }
+
+    .tm-metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+        gap: 1px;
+        background: var(--tm-hair);
+        border-top: 1px solid var(--tm-hair);
+    }
+    .tm-metric { background: var(--md-surface); padding: 13px 20px 15px; min-width: 0; }
+    .tm-metric__k {
+        font-size: 10px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .10em; color: var(--md-on-surface-dis);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tm-metric__v {
+        margin-top: 6px; font-size: 18px; font-weight: 640; line-height: 1.15;
+        letter-spacing: -.015em; color: var(--md-on-surface);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tm-metric__v small { font-size: 11.5px; font-weight: 500; color: var(--md-on-surface-med); letter-spacing: 0; }
+
+    .tm-chips {
+        display: flex; flex-wrap: wrap; gap: 7px;
+        padding: 14px 20px;
+        border-top: 1px solid var(--tm-hair);
+    }
+    .tm-chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        height: 26px; padding: 0 11px; border-radius: 999px;
+        font-size: 11.5px; font-weight: 550; letter-spacing: .01em;
+        color: var(--md-on-surface-med);
+        background: var(--md-hover-overlay);
+        border: 1px solid transparent;
+        white-space: nowrap;
+    }
+    .tm-chip b { font-weight: 650; color: var(--md-on-surface); font-variant-numeric: tabular-nums; }
+    .tm-chip--ok {
+        color: var(--md-success);
+        background: rgba(var(--md-success-rgb), .10);
+        border-color: rgba(var(--md-success-rgb), .24);
+    }
+    .tm-chip--warn {
+        color: var(--md-warning);
+        background: rgba(var(--md-warning-rgb), .12);
+        border-color: rgba(var(--md-warning-rgb), .28);
+    }
+    .tm-chip--bad {
+        color: var(--md-error);
+        background: rgba(var(--md-error-rgb), .10);
+        border-color: rgba(var(--md-error-rgb), .26);
+    }
+    .tm-chip--hint { cursor: help; }
+
+    .tm-chips__act { margin-left: auto; }
+
+    .tm-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        height: 32px; padding: 0 13px; border-radius: 9px;
+        font-size: 12.5px; font-weight: 600; letter-spacing: .01em;
+        border: 1px solid var(--md-divider);
+        background: var(--md-surface);
+        color: var(--md-on-surface);
+        cursor: pointer; white-space: nowrap;
+        transition: background var(--md-dur-fast) var(--md-ease),
+                    border-color var(--md-dur-fast) var(--md-ease),
+                    transform var(--md-dur-fast) var(--md-ease);
+    }
+    .tm-btn:hover  { background: var(--md-hover-overlay); border-color: var(--md-outline); }
+    .tm-btn:active { transform: translateY(1px); }
+    .tm-btn:focus-visible { outline: 2px solid var(--md-focus-ring); outline-offset: 2px; }
+    .tm-btn[disabled] { opacity: .42; pointer-events: none; }
+    .tm-btn--primary {
+        background: var(--md-primary); border-color: var(--md-primary); color: var(--md-on-primary);
+    }
+    .tm-btn--primary:hover { background: var(--md-primary-hover); border-color: var(--md-primary-hover); }
+    .tm-btn--danger {
+        color: var(--md-error); border-color: rgba(var(--md-error-rgb), .38);
+        background: rgba(var(--md-error-rgb), .06);
+    }
+    .tm-btn--danger:hover { background: rgba(var(--md-error-rgb), .13); border-color: var(--md-error); }
+    .tm-btn--sm { height: 27px; padding: 0 10px; font-size: 11.5px; border-radius: 7px; }
+    .tm-btn--ghost { background: transparent; border-color: transparent; color: var(--md-on-surface-med); }
+    .tm-btn--ghost:hover { background: var(--md-hover-overlay); color: var(--md-on-surface); }
+
+    .tm-down {
+        border-color: rgba(var(--md-error-rgb), .30);
+        background:
+            linear-gradient(180deg, rgba(var(--md-error-rgb), .07), transparent 120px),
+            var(--md-surface);
+    }
+    .tm-down__title {
+        display: flex; align-items: center; gap: 9px;
+        font-size: 15px; font-weight: 650; color: var(--md-error); margin: 0 0 6px;
+    }
+    .tm-down__desc { font-size: 13px; color: var(--md-on-surface-med); margin-bottom: 14px; max-width: 62em; }
+    .tm-code {
+        position: relative;
+        background: #0c0f14; color: #d7dee9;
+        border: 1px solid rgba(255, 255, 255, .07);
+        border-radius: 11px;
+        font-family: var(--tm-mono); font-size: 12px; line-height: 1.85;
+        padding: 13px 46px 13px 15px;
+        white-space: pre; overflow-x: auto; margin: 0;
+    }
+    .tm-code__copy {
+        position: absolute; top: 8px; right: 8px;
+        height: 26px; padding: 0 9px; border-radius: 7px;
+        font-size: 11px; font-weight: 600; cursor: pointer;
+        color: #cbd4e1; background: rgba(255, 255, 255, .08);
+        border: 1px solid rgba(255, 255, 255, .10);
+    }
+    .tm-code__copy:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+    .tm-foot { font-size: 11.5px; color: var(--md-on-surface-dis); margin-top: 10px; }
+
+    .tm-scroll { overflow-x: auto; }
+    .tm-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 900px; }
+    .tm-table th {
+        font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .10em;
+        color: var(--md-on-surface-dis); text-align: left; white-space: nowrap;
+        padding: 11px 14px; background: var(--md-hover-overlay);
+        border-bottom: 1px solid var(--tm-hair);
+    }
+
+    .tm-table th:first-child, .tm-table td:first-child { padding-left: 27px; }
+    .tm-table th:last-child, .tm-table td:last-child { text-align: right; padding-right: 22px; }
+    .tm-table td {
+        padding: 12px 14px; border-bottom: 1px solid var(--tm-hair);
+        font-size: 13px; color: var(--md-on-surface); vertical-align: middle;
+    }
+    .tm-table tbody tr { transition: background var(--md-dur-fast) var(--md-ease); }
+    .tm-table tbody tr:hover td { background: var(--md-hover-overlay); }
+    .tm-table tbody tr:last-child td { border-bottom: 0; }
+    .tm-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .tm-dim { color: var(--md-on-surface-med); }
+
+    .tm-name { position: relative; }
+    .tm-name::before {
+        content: ''; position: absolute; left: 12px; top: 11px; bottom: 11px;
+        width: 3px; border-radius: 3px; background: var(--tm-row, transparent);
+    }
+    .tm-name__t { font-weight: 620; letter-spacing: .005em; }
+    .tm-name__s {
+        margin-top: 3px; font-size: 11px; color: var(--md-on-surface-dis);
+        font-family: var(--tm-mono);
+        display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    /* 插件中文名做成徽章：一眼看出这个任务归谁，目录名退到后面当补充 */
+    .tm-name__p {
+        font-family: inherit; font-size: 11px; font-weight: 600;
+        color: var(--md-primary);
+        background: rgba(var(--md-primary-rgb, 103, 80, 164), .10);
+        border-radius: 999px; padding: 1px 8px; line-height: 1.6;
+        white-space: nowrap;
+    }
+    .tm-name__k { opacity: .75; }
+    .tm-name__e {
+        margin-top: 5px; font-size: 11px; color: var(--md-error);
+        display: flex; align-items: flex-start; gap: 5px; cursor: help;
+        max-width: 40em;
+    }
+    .tm-name__e span {
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .tm-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 620; white-space: nowrap; }
+    .tm-state i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+    .tm-mode {
+        display: inline-flex; align-items: baseline; gap: 5px;
+        font-family: var(--tm-mono); font-size: 11.5px;
+        color: var(--md-on-surface-med);
+    }
+    .tm-mode b { color: var(--md-on-surface); font-weight: 600; }
+
+    .tm-spark { display: block; margin-top: 3px; overflow: visible; }
+    .tm-spark path { fill: none; stroke: var(--md-primary); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; opacity: .65; }
+
+    .tm-ops { display: inline-flex; gap: 6px; justify-content: flex-end; }
+
+    .tm-ev {
+        display: grid; grid-template-columns: 96px minmax(0, auto) 1fr;
+        gap: 14px; align-items: baseline;
+        padding: 11px 20px;
+        border-bottom: 1px solid var(--tm-hair);
+        font-size: 12.5px;
+    }
+    .tm-ev:last-child { border-bottom: 0; }
+    .tm-ev:hover { background: var(--md-hover-overlay); }
+    .tm-ev__t { color: var(--md-on-surface-dis); font-size: 11.5px; white-space: nowrap; cursor: help; font-variant-numeric: tabular-nums; }
+    .tm-ev__task {
+        font-family: var(--tm-mono); font-size: 11px; color: var(--md-on-surface-med);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 22em;
+    }
+    .tm-ev__msg { color: var(--md-on-surface); word-break: break-word; min-width: 0; }
+    .tm-ev__n {
+        display: inline-block; margin-left: 8px; padding: 0 7px; height: 18px; line-height: 18px;
+        border-radius: 999px; font-size: 10.5px; font-weight: 700;
+        color: var(--md-error); background: rgba(var(--md-error-rgb), .12);
+        font-variant-numeric: tabular-nums; vertical-align: 1px;
+    }
+
+    .tm-empty {
+        padding: 46px 20px; text-align: center;
+        color: var(--md-on-surface-dis); font-size: 13px;
+    }
+    .tm-empty b { display: block; font-size: 14px; font-weight: 600; color: var(--md-on-surface-med); margin-bottom: 5px; }
+
+    .tm-term {
+        background: #0b0e13;
+        border-top: 1px solid var(--tm-hair);
+        font-family: var(--tm-mono);
+        font-size: 12px; line-height: 1.72;
+        height: min(56vh, 660px);
+        overflow: auto;
+        padding: 8px 0 12px;
+        position: relative;
+    }
+    .tm-line {
+        padding: 1px 18px 1px 15px;
+        border-left: 3px solid transparent;
+        color: #b9c2d0; white-space: pre-wrap; word-break: break-word;
+    }
+    .tm-line:hover { background: rgba(255, 255, 255, .045); }
+    .tm-line--info  { border-left-color: rgba(255, 255, 255, .10); }
+    .tm-line--debug { color: #6f7889; }
+    .tm-line--warn  { color: #ffcf87; border-left-color: #d99a2b; background: rgba(217, 154, 43, .07); }
+    .tm-line--error { color: #ff9f9f; border-left-color: #e5484d; background: rgba(229, 72, 77, .09); }
+    .tm-term__empty { color: #56607000; }
+    .tm-term::-webkit-scrollbar { width: 10px; }
+    .tm-term::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .13); border-radius: 6px; }
+    .tm-term::-webkit-scrollbar-track { background: transparent; }
+
+    .tm-input {
+        height: 30px; padding: 0 10px; border-radius: 8px;
+        border: 1px solid var(--md-divider); background: var(--md-surface);
+        color: var(--md-on-surface); font-size: 12.5px; outline: none;
+        transition: border-color var(--md-dur-fast) var(--md-ease);
+    }
+    .tm-input:focus { border-color: var(--md-primary); box-shadow: 0 0 0 3px rgba(var(--md-primary-rgb), .16); }
+    .tm-select { min-width: 116px; }
+
+    .tm-toggle { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; font-size: 12.5px; color: var(--md-on-surface-med); }
+    .tm-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+    .tm-toggle__t {
+        width: 32px; height: 18px; border-radius: 999px; position: relative;
+        background: var(--md-divider); transition: background var(--md-dur) var(--md-ease);
+    }
+    .tm-toggle__t::after {
+        content: ''; position: absolute; top: 2px; left: 2px;
+        width: 14px; height: 14px; border-radius: 50%; background: #fff;
+        box-shadow: var(--md-e1);
+        transition: transform var(--md-dur) var(--md-ease);
+    }
+    .tm-toggle input:checked + .tm-toggle__t { background: var(--md-primary); }
+    .tm-toggle input:checked + .tm-toggle__t::after { transform: translateX(14px); }
+    .tm-toggle input:focus-visible + .tm-toggle__t { outline: 2px solid var(--md-focus-ring); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .tm *, .tm *::before, .tm *::after { animation: none !important; transition: none !important; }
+    }
+
+    @media (max-width: 720px) {
+        .tm-hero__top { padding: 18px 16px 15px; }
+        .tm-metric { padding: 12px 16px; }
+        .tm-chips, .tm-card__head, .tm-card__body { padding-left: 16px; padding-right: 16px; }
+        .tm-ev { grid-template-columns: 1fr; gap: 4px; padding: 12px 16px; }
+
+        .tm-table th:first-child, .tm-table td:first-child { padding-left: 21px; }
+        .tm-table th:last-child, .tm-table td:last-child { padding-right: 16px; }
+    }
+</style>
+
+<style>
+    .tm {
+        --md-surface: var(--bs-body-bg, var(--kt-card-bg, #fff));
+        --md-on-surface: var(--bs-body-color, var(--kt-text-dark, #181c32));
+        --md-on-surface-med: var(--bs-secondary-color, #7e8299);
+        --md-on-surface-dis: var(--bs-secondary-color, #9a9aa7);
+        --md-divider: var(--bs-border-color, rgba(145, 145, 145, .2));
+        --md-hover-overlay: rgba(145, 145, 145, .08);
+        --md-primary: var(--bs-primary, #009ef7);
+        --md-primary-rgb: 0, 158, 247;
+        --md-primary-hover: var(--bs-primary, #009ef7);
+        --md-on-primary: #fff;
+        --md-success: var(--bs-success, #50cd89);
+        --md-success-rgb: 80, 205, 137;
+        --md-warning: var(--bs-warning, #ffc700);
+        --md-warning-rgb: 255, 199, 0;
+        --md-error: var(--bs-danger, #f1416c);
+        --md-error-rgb: 241, 65, 108;
+        --md-info: var(--bs-info, #7239ea);
+        --md-e1: none;
+        --md-dur: .18s;
+        --md-dur-fast: .14s;
+        --md-ease: ease;
+        --md-ease-out: ease-out;
+    }
+    .tm .tm-card {
+        margin-bottom: 16px;
+        border-radius: 10px;
+        box-shadow: none;
+        background: var(--bs-body-bg, var(--kt-card-bg, #fff));
+        backdrop-filter: blur(12px);
+    }
+    .tm .tm-card__head { min-height: 48px; padding: 10px 16px; gap: 10px; }
+    .tm .tm-card__body { padding: 14px 16px; }
+    .tm .tm-card__body--flush { padding: 0; }
+    .tm .tm-hero::before { display: none; }
+    .tm .tm-hero__top { align-items: center; gap: 12px; padding: 14px 16px 12px; }
+    .tm .tm-hero__state { font-size: 16px; }
+    .tm .tm-hero__sub { margin-top: 3px; font-size: 12px; }
+    .tm .tm-hero__acts { gap: 6px; }
+    .tm .tm-metric { padding: 10px 14px 11px; }
+    .tm .tm-metric__k { font-size: 10px; letter-spacing: .04em; }
+    .tm .tm-metric__v { margin-top: 4px; font-size: 17px; }
+    .tm .tm-chips { gap: 6px; padding: 10px 16px; }
+    .tm .tm-chip { height: 24px; padding: 0 9px; font-size: 11px; }
+    .tm .tm-btn {
+        height: 30px; padding: 0 10px; gap: 6px; border-radius: 6px;
+        font-size: 12px; font-weight: 500; line-height: 1;
+    }
+    .tm .tm-btn--sm { height: 27px; padding: 0 8px; font-size: 11px; }
+    .tm .tm-btn i { font-size: 12px; line-height: 1; }
+    .tm .tm-down {
+        border-color: rgba(var(--md-error-rgb), .25);
+        background: var(--bs-body-bg, var(--kt-card-bg, #fff));
+    }
+    .tm .tm-down__desc { margin-bottom: 10px; font-size: 12px; }
+    .tm .tm-code { padding: 9px 88px 9px 12px; border-radius: 8px; font-size: 11px; line-height: 1.65; }
+    .tm .tm-code__copy { top: 6px; right: 6px; height: 25px; }
+    .tm .tm-table { min-width: 860px; }
+    .tm .tm-table th { padding: 9px 10px; font-size: 10px; letter-spacing: .04em; }
+    .tm .tm-table td { padding: 9px 10px; font-size: 12px; }
+    .tm .tm-table th:first-child, .tm .tm-table td:first-child { padding-left: 18px; }
+    .tm .tm-table th:last-child, .tm .tm-table td:last-child { padding-right: 14px; }
+    .tm .tm-name__s { gap: 5px; font-size: 10px; }
+    .tm .tm-ops { gap: 5px; }
+    .tm .tm-ev { grid-template-columns: 90px minmax(0, 220px) 1fr; gap: 10px; padding: 9px 16px; font-size: 12px; }
+    .tm .tm-term { height: min(44vh, 520px); font-size: 11px; }
+    .tm .tm-input { height: 29px; padding: 0 8px; border-radius: 6px; font-size: 12px; }
+    .tm .tm-select { min-width: 108px; }
+    .tm .tm-empty { padding: 30px 16px; font-size: 12px; }
+    .tm-section-icon { color: var(--md-primary); font-size: 14px; margin-right: 6px; }
+    [data-bs-theme="dark"] .tm .tm-card, [data-theme="dark"] .tm .tm-card {
+        background: var(--bs-body-bg, var(--kt-card-bg, #1e1e2d));
+    }
+    @media (max-width: 767px) {
+        .tm .tm-hero__top { padding: 12px; }
+        .tm .tm-hero__acts { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+        .tm .tm-hero__acts > * { flex: 0 0 auto; }
+        .tm .tm-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .tm .tm-metric { padding: 9px 12px; }
+        .tm .tm-chips, .tm .tm-card__head { padding-left: 12px; padding-right: 12px; }
+        .tm .tm-card__head { flex-wrap: wrap; }
+        .tm .tm-card__head .tm-card__spacer { display: none; }
+        .tm .tm-card__head #tm-log-search { flex: 1 1 120px; width: auto !important; min-width: 100px; }
+        .tm .tm-card__head #tm-log-level { flex: 0 0 108px; }
+        .tm .tm-card__body { padding: 12px; }
+        .tm .tm-card__body--flush { padding: 0; }
+        .tm .tm-ev { grid-template-columns: 1fr; gap: 4px; padding: 10px 12px; }
+        .tm .tm-ev__task { max-width: 100%; }
+        .tm .tm-term { height: min(48vh, 420px); }
+        .tm .tm-table th:first-child, .tm .tm-table td:first-child { padding-left: 16px; }
+    }
+</style>
+
+<div class="content d-flex flex-column flex-column-fluid" id="kt_content">
+    #{include file=$manage_view_path|cat:"Toolbar.html"}
+    <div class="post d-flex flex-column-fluid" id="kt_post">
+        <div id="kt_content_container" class="container-fluid tm">
+
+            <div class="tm-card tm-down d-none" id="tm-down">
+                <div class="tm-card__body">
+                    <h3 class="tm-down__title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                            <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 16.2v.1"/>
+                        </svg>
+                        守护进程未运行
+                    </h3>
+                    <div class="tm-down__desc">
+                        <span id="tm-down-desc-systemd">请在服务器上执行以下命令，安装为 systemd 服务：</span>
+                        <span id="tm-down-desc-container" class="d-none">未检测到 systemd。请在站点所在的容器（或机器）里执行以下命令，装好后按提示把守护进程交给容器托管：</span>
+                    </div>
+                    <pre class="tm-code" id="tm-install-cmd"><button class="tm-code__copy" id="tm-copy-cmd" type="button"><i class="fa-duotone fa-regular fa-copy" aria-hidden="true"></i> 复制</button><span id="tm-install-cmd-text"></span></pre>
+                </div>
+            </div>
+
+            <div class="tm-card tm-hero" id="tm-hero">
+                <div class="tm-hero__top">
+                    <div class="tm-hero__id">
+                        <div class="tm-hero__state">
+                            <span class="tm-pulse" id="tm-pulse"></span>
+                            <span id="tm-state-text">正在读取状态…</span>
+                        </div>
+                        <div class="tm-hero__sub" id="tm-hero-sub"></div>
+                    </div>
+                    <div class="tm-hero__acts">
+                        <span class="tm-live" id="tm-live"><i></i>实时</span>
+                        <button class="tm-btn tm-btn--primary" id="tm-reload"><i class="fa-duotone fa-regular fa-arrows-rotate" aria-hidden="true"></i>重载注册表</button>
+                        <button class="tm-btn tm-btn--danger" id="tm-restart-daemon"><i class="fa-duotone fa-regular fa-rotate" aria-hidden="true"></i>重启守护进程</button>
+                    </div>
+                </div>
+                <div class="tm-metrics" id="tm-metrics"></div>
+                <div class="tm-chips" id="tm-chips"></div>
+            </div>
+
+            <div class="tm-card">
+                <div class="tm-card__head">
+                    <h3 class="tm-card__title"><i class="fa-duotone fa-regular fa-list-check tm-section-icon" aria-hidden="true"></i>已注册任务</h3>
+                    <div class="tm-card__spacer"></div>
+                    <span class="tm-dim" style="font-size:12px;" id="tm-task-summary"></span>
+                </div>
+                <div class="tm-card__body tm-card__body--flush">
+                    <div class="tm-scroll">
+                        <table class="tm-table">
+                            <thead>
+                            <tr>
+                                <th>任务</th>
+                                <th>模式</th>
+                                <th>状态</th>
+                                <th>副本</th>
+                                <th>轮次</th>
+                                <th>耗时</th>
+                                <th>重启</th>
+                                <th>最近运行</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody id="tm-tasks">
+                            <tr><td colspan="9"><div class="tm-empty">加载中…</div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tm-card">
+                <div class="tm-card__head">
+                    <h3 class="tm-card__title"><i class="fa-duotone fa-regular fa-triangle-exclamation tm-section-icon" aria-hidden="true"></i>异常</h3>
+                    <span class="tm-chip tm-chip--ok" id="tm-err-badge">无异常</span>
+                    <div class="tm-card__spacer"></div>
+                    <button class="tm-btn tm-btn--sm tm-btn--ghost" id="tm-clear-errors"><i class="fa-duotone fa-regular fa-trash-can" aria-hidden="true"></i>清空异常记录</button>
+                </div>
+                <div class="tm-card__body tm-card__body--flush">
+                    <div id="tm-errors"><div class="tm-empty">暂无异常</div></div>
+                </div>
+            </div>
+
+            <div class="tm-card">
+                <div class="tm-card__head">
+                    <h3 class="tm-card__title"><i class="fa-duotone fa-regular fa-terminal tm-section-icon" aria-hidden="true"></i>运行日志</h3>
+                    <div class="tm-card__spacer"></div>
+                    <input class="tm-input" id="tm-log-search" type="search" placeholder="搜索…" style="width:170px;">
+                    <select class="tm-input tm-select" id="tm-log-level">
+                        <option value="">全部级别</option>
+                        <option value="ERROR">ERROR</option>
+                        <option value="WARN">WARN</option>
+                        <option value="INFO">INFO</option>
+                        <option value="DEBUG">DEBUG</option>
+                    </select>
+                    <label class="tm-toggle" title="自动滚动到最新一行">
+                        <input type="checkbox" id="tm-log-follow" checked>
+                        <span class="tm-toggle__t"></span>
+                        <span>跟随</span>
+                    </label>
+                    <button class="tm-btn tm-btn--sm tm-btn--ghost" id="tm-log-clear"><i class="fa-duotone fa-regular fa-trash-can" aria-hidden="true"></i>清空</button>
+                    <button class="tm-btn tm-btn--sm" id="tm-log-refresh"><i class="fa-duotone fa-regular fa-arrows-rotate" aria-hidden="true"></i>刷新</button>
+                </div>
+                <div class="tm-term" id="tm-log"><div class="tm-empty">加载中…</div></div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+    (function boot() {
+        if (typeof jQuery === 'undefined' || typeof util === 'undefined'
+            || typeof i18n === 'undefined' || typeof message === 'undefined') {
+            return setTimeout(boot, 30);
+        }
+        jQuery(function ($) {
+            const esc = s => $('<i>').text(String(s ?? '')).html();
+
+            const STATE = {
+                running:       ['运行中',        'success'],
+                pending:       ['等待启动',      'dis'],
+                backoff:       ['退避重启中',    'warning'],
+                stopping:      ['停止中',        'warning'],
+                stopped:       ['已停止',        'dis'],
+                finished:      ['已完成',        'info'],
+                failed:        ['失败',          'error'],
+                hung:          ['疑似卡死',      'error'],
+                disabled:      ['未启用',        'dis'],
+                'daemon-down': ['守护进程未运行', 'error']
+            };
+            const COLOR = {
+                success: 'var(--md-success)',
+                warning: 'var(--md-warning)',
+                error:   'var(--md-error)',
+                info:    'var(--md-info)',
+                dis:     'var(--md-on-surface-dis)'
+            };
+
+            const tpl = (key, vars) => Object.keys(vars).reduce(
+                (s, k) => s.split('{' + k + '}').join(vars[k]), i18n(key));
+
+            function fmtDuration(sec) {
+                sec = Math.max(0, Math.floor(sec || 0));
+                const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600),
+                      m = Math.floor(sec % 3600 / 60), s = sec % 60;
+                if (d) return tpl('{d} 天 {h} 小时', {d: d, h: h});
+                if (h) return tpl('{h} 小时 {m} 分', {h: h, m: m});
+                if (m) return tpl('{m} 分 {s} 秒', {m: m, s: s});
+                return tpl('{s} 秒', {s: s});
+            }
+
+            const fmtTime = ts => ts ? new Date(ts * 1000).toLocaleString('zh-CN',
+                {hour12: false, timeZone: 'Asia/Shanghai'}) : '-';
+
+            function fmtAgo(ts) {
+                if (!ts) return '-';
+                const s = Math.floor(Date.now() / 1000 - ts);
+                if (s < 0) return fmtTime(ts).slice(-8);
+                if (s < 10) return i18n('刚刚');
+                if (s < 60) return tpl('{n} 秒前', {n: s});
+                if (s < 3600) return tpl('{n} 分钟前', {n: Math.floor(s / 60)});
+                if (s < 86400) return tpl('{n} 小时前', {n: Math.floor(s / 3600)});
+                return tpl('{n} 天前', {n: Math.floor(s / 86400)});
+            }
+            const fmtBytes = b => b ? (b / 1048576).toFixed(1) + ' MB' : '-';
+
+            const history = {};
+            function pushHistory(id, v) {
+                if (typeof v !== 'number' || !isFinite(v)) return;
+                (history[id] = history[id] || []).push(v);
+                if (history[id].length > 40) history[id].shift();
+            }
+            function spark(vals) {
+                if (!vals || vals.length < 3) return '';
+                const w = 64, h = 16;
+                const max = Math.max.apply(null, vals), min = Math.min.apply(null, vals);
+                const rng = (max - min) || 1;
+                const d = vals.map((v, i) =>
+                    (i ? 'L' : 'M') + (i / (vals.length - 1) * w).toFixed(1) + ' '
+                    + (h - (v - min) / rng * (h - 2) - 1).toFixed(1)).join(' ');
+                return '<svg class="tm-spark" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none"><path d="' + d + '"/></svg>';
+            }
+
+            function metric(k, v, sub) {
+                return '<div class="tm-metric"><div class="tm-metric__k">' + esc(k) + '</div>'
+                     + '<div class="tm-metric__v">' + v + (sub ? ' <small>' + esc(sub) + '</small>' : '') + '</div></div>';
+            }
+
+            function collectErrors(d) {
+                return (d.errors || [])
+                    .concat((d.registry_errors || []).map(m => ({ts: d.registry_ts, task: '', msg: m})))
+                    .concat((d.tasks || [])
+                        .filter(t => t.last_error && t.state !== 'daemon-down')
+                        .map(t => ({
+                            ts: t.last_error_ts || (t.replicas || [])[0]?.ts || 0,
+                            task: t.id,
+                            msg: t.last_error
+                        })));
+            }
+
+            function renderDaemon(d, errs) {
+                //面板是定时轮询的：离开这一页后仍可能有在途响应回来，那时 DOM 已经被换掉，
+                //$('#tm-hero')[0] 就是 undefined，再取 .style 会抛错。容器不在就直接不渲染。
+                const hero = document.getElementById('tm-hero');
+                if (!hero) {
+                    return;
+                }
+                const down = d.stale;
+                const dm = d.daemon || {}, b = dm.binary || {}, bin = d.binary || {};
+                const tasks = d.tasks || [];
+                const running = tasks.filter(t => t.replicas_running > 0).length;
+                const hour = Date.now() / 1000 - 3600;
+                const recent = errs.filter(e => (e.ts || 0) > hour).length;
+
+                $('#tm-down').toggleClass('d-none', !down);
+                $('#tm-install-cmd-text').text((d.install_hint || []).join('\n'));
+
+                //容器环境的安装方式和 systemd 完全不同，文案必须跟着环境走
+                const container = ((d.env || {}).install_mode === 'container');
+                $('#tm-down-desc-systemd').toggleClass('d-none', container);
+                $('#tm-down-desc-container').toggleClass('d-none', !container);
+
+                const rgb = down ? 'var(--md-error-rgb)' : 'var(--md-success-rgb)';
+                hero.style.setProperty('--tm-accent', down ? 'var(--md-error)' : 'var(--md-success)');
+                hero.style.setProperty('--tm-accent-rgb', down ? '244,67,54' : '46,160,90');
+                $('#tm-pulse').toggleClass('tm-pulse--live', !down);
+
+                $('#tm-state-text').text(down ? i18n('守护进程未运行') : i18n('运行中'));
+
+                if (down) {
+                    $('#tm-hero-sub').html(d.ts
+                        ? esc(i18n('最后一次心跳')) + ' <span title="' + esc(fmtTime(d.ts)) + '">' + esc(fmtAgo(d.ts)) + '</span>'
+                        : esc(i18n('从未收到过心跳')));
+                    $('#tm-metrics').html('');
+                } else {
+                    $('#tm-hero-sub').html(
+                        esc(i18n('已运行') + ' ' + fmtDuration(d.uptime))
+                        + ' <span class="tm-dim">·</span> '
+                        + esc(i18n('启动于') + ' ' + fmtTime(d.boot_ts))
+                    );
+
+                    $('#tm-metrics').html([
+                        metric('PID', esc(d.pid ?? '-')),
+                        metric(i18n('工作进程'), esc(dm.workers ?? '-'),
+                               dm.killed ? i18n('已强杀') + ' ' + dm.killed : ''),
+                        metric(i18n('任务'),
+                               esc(running) + '<span class="tm-dim">/' + esc(tasks.length) + '</span>',
+                               running === tasks.length ? i18n('全部在运行') : i18n('有任务未运行')),
+                        metric(i18n('异常'),
+                               '<span style="color:' + (recent ? 'var(--md-error)' : 'inherit') + '">' + esc(recent) + '</span>',
+                               i18n('近 1 小时')),
+                        metric(i18n('代数'), esc(dm.generation ?? '-')),
+
+                        metric(i18n('内存'), esc(fmtBytes(dm.rss || dm.mem)),
+                               dm.rss ? i18n('常驻，含全部工作进程') : i18n('峰值') + ' ' + fmtBytes(dm.mem_peak))
+                    ].join(''));
+                }
+
+                const chips = [];
+                if (!down) {
+                    chips.push('<span class="tm-chip">PHP <b>' + esc(b.php || '?') + '</b></span>');
+                    chips.push('<span class="tm-chip">Swoole <b>' + esc(b.swoole || '?') + '</b></span>');
+                }
+                if (!d.binary_present) {
+                    chips.push('<span class="tm-chip tm-chip--bad">'
+                        + esc(i18n('二进制缺失或不可执行')) + '</span>');
+                }
+
+                if (bin.problem) {
+                    chips.push('<span class="tm-chip tm-chip--warn" title="' + esc(bin.path || '') + '">'
+                        + esc(bin.problem) + '</span>');
+                    if (bin.exists && bin.elf && !bin.executable) {
+                        chips.push('<button class="tm-btn tm-btn--sm" id="tm-bin-chmod"><i class="fa-duotone fa-regular fa-key" aria-hidden="true"></i>' + esc(i18n('补可执行权限')) + '</button>');
+                    }
+                }
+
+                chips.push('<button class="tm-btn tm-btn--sm tm-btn--ghost tm-chips__act" id="tm-bin-verify"><i class="fa-duotone fa-regular fa-check" aria-hidden="true"></i>'
+                    + esc(i18n('校验二进制 sha256')) + '</button>');
+                $('#tm-chips').html(chips.join(''));
+            }
+
+            function renderTasks(d) {
+                const rows = d.tasks || [];
+                if (!rows.length) {
+                    $('#tm-tasks').html('<tr><td colspan="9"><div class="tm-empty"><b>'
+                        + esc(i18n('还没有任何插件注册任务')) + '</b></div></td></tr>');
+                    $('#tm-task-summary').text('');
+                    return;
+                }
+                const running = rows.filter(t => t.replicas_running > 0).length;
+                $('#tm-task-summary').text(rows.length + ' ' + i18n('个任务') + ' · ' + running + ' ' + i18n('个在运行'));
+
+                $('#tm-tasks').html(rows.map(t => {
+                    const st = STATE[t.state] || [t.state, 'dis'];
+                    const color = COLOR[st[1]] || COLOR.dis;
+                    const r0 = (t.replicas || [])[0] || {};
+                    pushHistory(t.id, r0.last_ms);
+
+                    const mode = t.mode === 'interval'
+                        ? '<b>interval</b> ' + esc(t.interval) + 's'
+                        : t.mode === 'cron' ? '<b>cron</b> ' + esc(t.cron || '') : '<b>' + esc(t.mode) + '</b>';
+
+                    const fails = r0.fails > 1 ? ' ' + tpl('（连续失败 {n} 次）', {n: r0.fails}) : '';
+                    const err = t.last_error
+                        ? '<div class="tm-name__e" title="' + esc(t.last_error) + '"><i class="fa-duotone fa-regular fa-triangle-exclamation" aria-hidden="true"></i><span>'
+                          + esc(String(t.last_error)) + esc(fails) + '</span></div>' : '';
+
+                    const busy = t.state === 'daemon-down' || t.state === 'disabled';
+                    const stopped = t.state === 'stopped';
+
+                    return '<tr>'
+                        + '<td class="tm-name" style="--tm-row:' + color + '">'
+                            + '<div class="tm-name__t">' + esc(t.name) + '</div>'
+                            + '<div class="tm-name__s">'
+                                + (t.plugin_name
+                                    ? '<span class="tm-name__p" title="' + esc(t.plugin) + '">' + esc(t.plugin_name) + '</span>'
+                                      + '<span class="tm-name__k">' + esc(t.plugin) + '</span>'
+                                    : '<span class="tm-name__k">' + esc(t.plugin) + '</span>')
+                                + '<span class="tm-name__k">boot=' + esc(t.boot) + '</span>'
+                            + '</div>'
+                            + err
+                        + '</td>'
+                        + '<td><span class="tm-mode">' + mode + '</span></td>'
+                        + '<td><span class="tm-state" style="color:' + color + '"><i></i>' + esc(i18n(st[0])) + '</span></td>'
+                        + '<td class="tm-num">' + esc(t.replicas_running) + '<span class="tm-dim">/' + esc(t.concurrency) + '</span></td>'
+                        + '<td class="tm-num">' + esc(r0.iter ?? '-') + '</td>'
+                        + '<td class="tm-num">'
+                            + (r0.last_ms != null
+                                ? esc(r0.last_ms) + ' <span class="tm-dim">/ ' + esc(r0.avg_ms ?? '-') + ' ms</span>' + spark(history[t.id])
+                                : '-')
+                        + '</td>'
+                        + '<td class="tm-num" style="' + (t.restarts ? 'color:var(--md-warning);font-weight:600;' : '') + '">'
+                            + esc(t.restarts || 0) + '</td>'
+                        + '<td class="tm-num tm-dim" title="' + esc(r0.ts ? fmtTime(r0.ts) : '') + '">'
+                            + esc(r0.ts ? fmtAgo(r0.ts) : '-') + '</td>'
+                        + '<td><div class="tm-ops">'
+                            + '<button class="tm-btn tm-btn--sm tm-op" data-op="restart" data-task="' + esc(t.id) + '"' + (busy ? ' disabled' : '') + '><i class="fa-duotone fa-regular fa-rotate" aria-hidden="true"></i>' + esc(i18n('重启')) + '</button>'
+                            + '<button class="tm-btn tm-btn--sm tm-btn--ghost tm-op" data-op="' + (stopped ? 'start' : 'stop') + '" data-task="' + esc(t.id) + '"' + (busy ? ' disabled' : '') + '><i class="fa-duotone fa-regular ' + (stopped ? 'fa-play' : 'fa-stop') + '" aria-hidden="true"></i>'
+                            + esc(stopped ? i18n('启动') : i18n('停止')) + '</button>'
+                        + '</div></td>'
+                        + '</tr>';
+                }).join(''));
+            }
+
+            function renderErrors(d, errs) {
+                const $b = $('#tm-err-badge');
+                if (!errs.length) {
+                    $b.attr('class', 'tm-chip tm-chip--ok').text(i18n('无异常'));
+                    $('#tm-errors').html('<div class="tm-empty">' + esc(i18n('暂无异常')) + '</div>');
+                    return;
+                }
+
+                const groups = new Map();
+                errs.forEach(e => {
+                    const key = (e.task || '') + ' ' + (e.msg || '');
+                    const g = groups.get(key);
+                    if (g) {
+                        g.n++;
+                        if ((e.ts || 0) > g.ts) g.ts = e.ts || 0;
+                    } else {
+                        groups.set(key, {ts: e.ts || 0, task: e.task || '', msg: e.msg || '', n: 1});
+                    }
+                });
+
+                const hour = Date.now() / 1000 - 3600;
+                const recent = errs.filter(e => (e.ts || 0) > hour).length;
+                $b.attr('class', 'tm-chip tm-chip--bad')
+                  .text(i18n('近 1 小时') + ' ' + recent + ' · ' + i18n('共') + ' ' + errs.length);
+
+                const list = Array.from(groups.values()).sort((a, b) => b.ts - a.ts).slice(0, 20);
+                $('#tm-errors').html(list.map(g =>
+                    '<div class="tm-ev">'
+                    + '<span class="tm-ev__t" title="' + esc(fmtTime(g.ts)) + '">' + esc(fmtAgo(g.ts)) + '</span>'
+                    + '<span class="tm-ev__task">' + esc(g.task || '—') + '</span>'
+                    + '<span class="tm-ev__msg">' + esc(g.msg)
+                    + (g.n > 1 ? '<span class="tm-ev__n">×' + g.n + '</span>' : '')
+                    + '</span></div>').join(''));
+            }
+
+            function beat() {
+                const $l = $('#tm-live').removeClass('is-beat');
+                void $l[0].offsetWidth;
+                $l.addClass('is-beat');
+            }
+
+            let lastStatus = null;
+
+            //守护进程和面板可以不在同一个容器里，环境要以守护进程自己上报的为准；
+            //它没在跑（拿不到 daemon.env）时才退回面板这一侧的判断。
+            function daemonEnv() {
+                if (!lastStatus) {
+                    return null;
+                }
+                return ((lastStatus.daemon || {}).env) || lastStatus.env || null;
+            }
+
+            function refresh() {
+                util.post({
+                    url: '/plugin/ThreadManager/admin/status',
+                    done: res => {
+                        const d = res.data;
+                        lastStatus = d;
+                        const errs = collectErrors(d);
+                        renderDaemon(d, errs);
+                        renderTasks(d);
+                        renderErrors(d, errs);
+                        beat();
+                    },
+                    loader: false,
+                    error: false
+                });
+            }
+
+            let logLines = [];
+
+            function paintLog() {
+                const kw = ($('#tm-log-search').val() || '').toLowerCase();
+                const rows = kw ? logLines.filter(x => x.toLowerCase().indexOf(kw) >= 0) : logLines;
+                const $l = $('#tm-log');
+                if (!rows.length) {
+                    $l.html('<div class="tm-empty">' + esc(kw ? i18n('没有匹配的日志行') : i18n('日志为空')) + '</div>');
+                    return;
+                }
+                $l.html(rows.map(x => {
+                    const cls = /\]\[ERROR\]\[/.test(x) ? 'tm-line--error'
+                              : /\]\[WARN\]\[/.test(x) ? 'tm-line--warn'
+                              : /\]\[DEBUG\]\[/.test(x) ? 'tm-line--debug' : 'tm-line--info';
+                    return '<div class="tm-line ' + cls + '">' + esc(x) + '</div>';
+                }).join(''));
+                if ($('#tm-log-follow').is(':checked')) {
+                    $l.scrollTop($l[0].scrollHeight);
+                }
+            }
+
+            function refreshLog() {
+                util.post({
+                    url: '/plugin/ThreadManager/admin/logs',
+                    data: {lines: 400, level: $('#tm-log-level').val() || ''},
+                    done: res => { logLines = res.data.lines || []; paintLog(); },
+                    loader: false,
+                    error: false
+                });
+            }
+
+            function command(op, task) {
+                util.post({
+                    url: '/plugin/ThreadManager/admin/command',
+                    data: {op: op, task: task || ''},
+                    done: res => {
+                        message.success(res.msg);
+                        setTimeout(refresh, 800);
+                    }
+                });
+            }
+
+            $(document).on('click', '.tm-op', function () {
+                command($(this).data('op'), $(this).data('task'));
+            });
+            $('#tm-reload').click(() => util.post({
+                url: '/plugin/ThreadManager/admin/reload',
+                done: res => { message.success(res.msg); setTimeout(refresh, 1500); }
+            }));
+            $('#tm-restart-daemon').click(function () {
+                //守护进程「重启」其实是自己优雅退出、等外面的人拉起来。
+                //systemd 和容器 1 号进程都会拉，容器里跑成第二个进程时可能压根没人管 ——
+                //那种情况按下去就是永久停机，必须先告诉站长。
+                let tip = i18n('守护进程将重启，期间任务会短暂中断。');
+                const policy = ((daemonEnv() || {}).restart_policy) || 'yes';
+                if (policy !== 'yes') {
+                    tip += '\n\n' + i18n('当前环境没有检测到进程守护者：它退出后不会自动回来，需要你手动执行 service.sh start。');
+                }
+                message.ask(tip, () => command('restart-daemon', ''), i18n('重启守护进程'));
+            });
+            $('#tm-clear-errors').click(() => command('clear-errors', ''));
+
+            $(document).on('click', '#tm-bin-chmod', () => util.post({
+                url: '/plugin/ThreadManager/admin/fixBinaryPermission',
+                done: res => { message.success(res.msg); setTimeout(refresh, 500); }
+            }));
+
+            $(document).on('click', '#tm-bin-verify', function () {
+                const $b = $(this), reset = () => $b.prop('disabled', false).text(i18n('校验二进制 sha256'));
+                $b.prop('disabled', true).text(i18n('校验中…'));
+                util.post({
+                    url: '/plugin/ThreadManager/admin/verifyBinary',
+                    done: res => {
+                        reset();
+                        message.success(res.msg + '\n' + ((res.data && res.data.sha256) || ''));
+                    },
+                    error: res => { reset(); message.error(res.msg); },
+                    fail: () => { reset(); message.error(i18n('请求失败')); }
+                });
+            });
+
+            $('#tm-copy-cmd').click(function () {
+                const txt = $('#tm-install-cmd-text').text();
+                const done = () => {
+                    const $b = $(this).text(i18n('已复制'));
+                    setTimeout(() => $b.text(i18n('复制')), 1600);
+                };
+
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(txt).then(done, fallback);
+                } else {
+                    fallback();
+                }
+                function fallback() {
+                    const ta = document.createElement('textarea');
+                    ta.value = txt;
+                    ta.style.cssText = 'position:fixed;opacity:0;';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); done(); } catch (e) { message.error(i18n('复制失败')); }
+                    document.body.removeChild(ta);
+                }
+            });
+
+            $('#tm-log-clear').click(() => message.ask(
+                i18n('清空后不可恢复。'),
+                () => util.post({
+                    url: '/plugin/ThreadManager/admin/clearLog',
+                    done: res => { message.success(res.msg); logLines = []; paintLog(); refreshLog(); }
+                }),
+                i18n('清空运行日志')
+            ));
+
+            $('#tm-log-refresh').click(refreshLog);
+            $('#tm-log-level').change(refreshLog);
+            $('#tm-log-search').on('input', paintLog);
+
+            refresh();
+            refreshLog();
+
+            let timer = null;
+            function schedule() {
+                clearTimeout(timer);
+                timer = setTimeout(() => { refresh(); schedule(); }, document.hidden ? 30000 : 2000);
+            }
+            schedule();
+            document.addEventListener('visibilitychange', schedule);
+            setInterval(() => { if (!document.hidden) refreshLog(); }, 5000);
+        });
+    })();
+</script>
+#{include file=$manage_view_path|cat:"Footer.html"}

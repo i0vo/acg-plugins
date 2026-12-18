@@ -1,0 +1,9 @@
+**/swoole-cli
+**/swoole-cli.sha256
+**/runtime.log*
+**/.env
+**/.env.*
+*.log
+*.pid
+.DS_Store
+Thumbs.db
